@@ -21,22 +21,26 @@ across regions and fields, 30 stories in all:
 - **London:** Tube drivers start the first of eight strike days.
 - **Wellington:** official count puts Labour at 29.88%, National on
   40 seats. **Black Friday:** US online spending forecast at $12.9bn.
-- Plus a world map with numbered pins, a UTC timeline, a DATE CHECK
-  box listing the big stories from other days that were deliberately
-  left out (Cairo fire 25 Nov; Bangkok blast, Gaza strikes, Macy's
-  delay, Kim visit, Yoon acquittal 26 Nov), and certainty tags
-  (REPORTED / OFFICIALS SAY / CLAIM / FORECAST) on every claim.
+- Plus a DATE CHECK line listing the big stories from other days
+  that were deliberately left out (Cairo fire 25 Nov; Bangkok blast,
+  Gaza strikes, Macy's delay, Kim visit, Yoon acquittal 26 Nov), and
+  certainty tags (REPORTED / OFFICIALS SAY / CLAIM / FORECAST) on
+  every claim.
 
 Every headline and number was verified against same-day reporting
-before the image was made. Flat editorial illustration, cream
-newsprint, navy and one red accent; large type, clean panels, no body
-text — the image reads at a glance, including at ~300 pixels across.
-Scenes are drawn illustrations, not photographs.
+before the image was made. V2 (revision) leads with three large
+ink-and-gouache editorial illustrations — the deadlocked EU council
+chamber under a storm sky, Kyiv's golden domes under searchlights
+and drones, a Red Sea tanker at sunset — over cream newsprint, navy
+and one red accent; large type, clean panels, no body text — the
+image reads at a glance, including at ~300 pixels across. Scenes are
+drawn illustrations, not photographs. The page is composed by
+`build_v2.py` (PIL) from the illustration art under `art/`.
 
 ## How it works
 
 `main.py` (Python 3.13, standard library only) copies the bundled
-`entry.png` — a 1024×1024 PNG (252,794 bytes, under the 1 MiB gate) —
+`entry.png` — a 1024×1024 PNG (253,042 bytes, under the 1 MiB gate) —
 to `$MAKEFUN_OUTPUT_DIR/entry.png`, verifying first that it is a whole
 PNG or JPEG, at most 1,048,576 bytes and exactly 1024×1024. Two runs
 write byte-identical output (same SHA-256).
