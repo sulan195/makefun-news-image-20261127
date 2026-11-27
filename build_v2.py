@@ -12,7 +12,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ART = os.path.join(HERE, "art")
+ART = os.environ.get("NEWS27_ART_DIR", os.path.join(HERE, "art"))
 W = H = 1024
 
 NOTO = "/usr/share/fonts/truetype/noto"

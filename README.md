@@ -35,7 +35,7 @@ and drones, a Red Sea tanker at sunset — over cream newsprint, navy
 and one red accent; large type, clean panels, no body text — the
 image reads at a glance, including at ~300 pixels across. Scenes are
 drawn illustrations, not photographs. The page is composed by
-`build_v2.py` (PIL) from the illustration art under `art/`.
+`build_v2.py` (PIL) from the session's illustration art (archived with the push session of 28 Nov 2026).
 
 ## How it works
 
