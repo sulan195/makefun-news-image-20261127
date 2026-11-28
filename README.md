@@ -24,8 +24,8 @@ across regions and fields, 30 stories in all:
 - Plus a DATE CHECK line listing the big stories from other days
   that were deliberately left out (Cairo fire 25 Nov; Bangkok blast,
   Gaza strikes, Macy's delay, Kim visit, Yoon acquittal 26 Nov), and
-  certainty tags (REPORTED / OFFICIALS SAY / CLAIM / FORECAST) on
-  every claim.
+  certainty tags (REPORTED / OFFICIALS SAY / CLAIM / FORECAST) on the
+  claims that carry them.
 
 Every headline and number was verified against same-day reporting
 before the image was made. V3.1 (revision, 28 Nov 2026) keeps V2/V3's
