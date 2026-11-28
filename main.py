@@ -13,9 +13,13 @@ $12.9bn stat with no new information) and widens the dot-matrix world map
 to 770x78 with 10 story-numbered pins (5 Myanmar and 15 India added), a
 two-column pin legend filling the right column, leader-separated cluster
 pins 3/12/13, and open Mediterranean and Red Sea channels; grid #5 carries
-its verified Reuters wire attribution. The page is composed by
+its verified Reuters wire attribution. V3.2 (polish, 28 Nov 2026) adds
+'(STORY #)' to the legend header, labels pin 6 'USA', lifts pin 4
+Wellington 4 px off the map frame, tapers the high-Arctic coastline, and
+shortens headlines #7/#8/#11 for a uniform gutter; no fact changed.
+The page is composed by
 `build_v3.py` (PIL) from the session's illustration art. The bundled image
-is 243,921 bytes, sha256 3677237bcf2f2cf8614bcbd5bd7bb9c80b8f98d01c925d2f5a8eb4aee682911e.
+is 243,701 bytes, sha256 67c5dc26e3712644aed6a8f394e971d5826f185960da8e89816022c3346cbb41.
 This program copies it byte for byte to $MAKEFUN_OUTPUT_DIR/entry.png
 (default /output) after verifying the competition gates: a whole PNG or
 JPEG, at most 1,048,576 bytes and exactly 1024x1024 pixels. Two runs write

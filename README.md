@@ -37,17 +37,17 @@ panels, no body text — the image reads at a glance, including at ~300
 pixels across. V3.1 deletes V3's "THE DAY IN FIVE MOMENTS" strip (it
 duplicated Heroes 1–3 and the $12.9bn stat with no new information) and
 widens the dot-matrix world map to 770×78 with 10 story-numbered pins
-(1 Brussels, 2 Kyiv, 3 Jizan, 4 Wellington, 5 Myanmar, 6 New York,
+(1 Brussels, 2 Kyiv, 3 Jizan, 4 Wellington, 5 Myanmar, 6 USA,
 8 Canaries, 12 Nairobi, 13 Kordofan, 15 India), a two-column pin legend,
 leader-separated cluster pins 3/12/13, and open Mediterranean and Red Sea
-channels; grid #5 carries its verified Reuters wire attribution. Scenes
+channels; grid #5 carries its verified Reuters wire attribution. V3.2 (polish, 28 Nov 2026) adds '(STORY #)' to the legend header, lifts pin 4 Wellington 4 px off the map frame, tapers the high-Arctic coastline, and shortens headlines #7/#8/#11 for a uniform gutter; no fact changed. Scenes
 are drawn illustrations, not photographs. The page is composed by
 `build_v3.py` (PIL) from the session's illustration art (archived with the push session of 28 Nov 2026).
 
 ## How it works
 
 `main.py` (Python 3.13, standard library only) copies the bundled
-`entry.png` — a 1024×1024 PNG (243,921 bytes, under the 1 MiB gate) —
+`entry.png` — a 1024×1024 PNG (243,701 bytes, under the 1 MiB gate) —
 to `$MAKEFUN_OUTPUT_DIR/entry.png`, verifying first that it is a whole
 PNG or JPEG, at most 1,048,576 bytes and exactly 1024×1024. Two runs
 write byte-identical output (same SHA-256).

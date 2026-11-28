@@ -17,6 +17,18 @@ leader-separated Red Sea/East Africa cluster (3/12/13), open Mediterranean and
 Red Sea channels, and a two-column 10-pin legend filling the right column. The
 one-sentence test (EU deadlock chamber leads the page) is unaffected.
 
+V3.2 (polish, 28 Nov 2026) answers the V3.1 panel's remaining polish notes
+without changing any fact: the legend header gains '(STORY #)' so the
+skipped story numbers (6 -> 8, 12, 13, 15) read as deliberate; the pin-6
+legend label becomes 'USA' (story #6 is national-scale US Black Friday
+shopping, not New York City); headlines #7/#8/#11 are shortened by 4-6
+characters each for a uniform gutter (no fact changed - deks carry the
+detail); pin 4 Wellington is leader-offset 4 px up off the map frame; the
+high-Arctic coastline is tapered by 2-3 dots on rows 1-2; two-digit legend
+numbers render at 8 px. The panel judged V3.1 clearly better than V2 (Neon
+24.0 vs 22.5; AI Studio 19.0 vs 18.0 in both orders) and 'ready to beat V2
+as-is'; V3.2 only removes the polish items the panel named.
+
 Output: entry-v3.png, exactly 1024x1024, palette-quantized PNG <= 1,000,000 B.
 Deterministic: no randomness, no time, no network.
 """
@@ -146,15 +158,15 @@ GRID = [
      "Authorities reject compliance with UN top court ruling."),
     (6, "AMERICAS", "AP", "US Black Friday Web Spend Seen $12.9bn",
      "Online holiday sales seen at $12.9bn [FORECAST]."),
-    (7, "WORLD", "Reuters", "IAEA Seeks Truce on Zaporizhzhia Power",
+    (7, "WORLD", "Reuters", "IAEA Seeks Truce on Zaporizhzhia",
      "UN body works with Moscow and Kyiv to fix grid link."),
-    (8, "EUROPE", "AFP", "Record 2,000 Reach Canaries in One Day",
+    (8, "EUROPE", "AFP", "Record 2,000 Reach Canaries in 24h",
      "Roughly 2,000 migrants land on Spanish islands in 24h."),
     (9, "EUROPE", "AFP", "Depardieu Ordered to Trial over Rape",
      "French actor Gerard Depardieu to stand trial on rape charge."),
     (10, "EUROPE", "Reuters", "EU Fines Fragrance Cartel $517m Total",
      "Three scent producers fined $517m in antitrust case."),
-    (11, "EUROPE", "Reuters", "Hernandez de Cos Set as Next ECB Chief",
+    (11, "EUROPE", "Reuters", "Hernandez de Cos Set as ECB Chief",
      "European leaders agree on Spaniard to lead central bank."),
     (12, "AFRICA", "AP", "Kenya Court Blocks US Ebola Unit Plan",
      "Judges rule Ebola facility is unconstitutional."),
@@ -172,8 +184,8 @@ GRID = [
 # tidies the high-Arctic coastline.
 WORLD_MAP = [
     "...........................#####........................................",
-    "..............###################.....##..............###...............",
-    "...####################..#######.......######.#########################.",
+    ".................################.....##..............###...............",
+    ".....##################..#######.......######.#########################.",
     "#.################..####..###..##....###################################",
     ".......###########..######........##.############################..##...",
     "...........###############.........#############################.#......",
@@ -208,18 +220,22 @@ MAP_PINS = [
 ]
 
 # Offset disc centres (map-local px at map_w=770, map_h=78) for cluster 3/12/13
-# so discs sit ~39–63 px apart; true positions get r=2 NAVY dots + 1px RED
-# leader lines.
+# so discs sit ~39–63 px apart, plus pin 4 (V3.2, 4 px up off the frame);
+# true positions get r=2 NAVY dots + 1px RED leader lines.
 PIN_OFFSETS = {
     3: (490, 27),
     12: (462, 63),
     13: (429, 43),
+    4: (759, 64),  # V3.2: nudge Wellington 4 px up off the frame (true y 68)
 }
+
+# V3.2: "(STORY #)" explains the skipped story numbers in the legend.
+LEGEND_TITLE = "WHERE THE DAY HAPPENED (STORY #)"
 
 MAP_LEGEND = [
     [(1, "Brussels"), (2, "Kyiv"), (3, "Jizan"),
      (4, "Wellington"), (5, "Myanmar")],
-    [(6, "New York"), (8, "Canaries"), (12, "Nairobi"),
+    [(6, "USA"), (8, "Canaries"), (12, "Nairobi"),
      (13, "Kordofan"), (15, "India")],
 ]
 
@@ -306,9 +322,9 @@ def draw_map(d, y, map_w, map_h):
                fill=(255, 255, 255))
     # Compact two-column pin legend in the right column (x=800..1010).
     rx = M0 + map_w + 16
-    d.text((rx, y + 2), "WHERE THE DAY HAPPENED",
+    d.text((rx, y + 2), LEGEND_TITLE,
            font=font(SANS_BLACK, 9), fill=NAVY)
-    lf_1, lf_2 = font(SANS_BLACK, 8), font(SANS_BLACK, 7)
+    lf_1, lf_2 = font(SANS_BLACK, 8), font(SANS_BLACK, 8)
     lf_lab = font(SANS_SEMI, 9)
     for col_idx, col_entries in enumerate(MAP_LEGEND):
         col_x = rx + col_idx * 108

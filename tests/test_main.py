@@ -211,8 +211,8 @@ class TestEntryImage(unittest.TestCase):
             entry_main.validate_image(data + b"\x00" * 4)
 
 
-class TestV31Build(unittest.TestCase):
-    """V3.1 builder: the bundled entry.png is exactly what build_v3.py renders,
+class TestV32Build(unittest.TestCase):
+    """V3.2 builder: the bundled entry.png is exactly what build_v3.py renders,
     and two builds are byte-identical (the grader runs main.py twice, and
     the image itself must be reproducible from the builder)."""
 
@@ -255,9 +255,10 @@ class TestV31Build(unittest.TestCase):
         for row in builder.WORLD_MAP:
             self.assertEqual(len(row), 72)
             self.assertTrue(set(row) <= {"#", "."})
-        # V3.1: 10 pins incl. Asia (5 Myanmar, 15 India); cluster 3/12/13
+        # V3.2: 10 pins incl. Asia (5 Myanmar, 15 India); cluster 3/12/13
         # discs are leader-offset so every pair is >= 25 px apart at the
-        # 770x78 map scale (readable at 300 px), per the panel verdict.
+        # 770x78 map scale (readable at 300 px), per the panel verdict;
+        # pin 4 Wellington is leader-offset 4 px up off the frame.
         self.assertEqual(len(builder.MAP_PINS), 10)
         nums = {n for n, _, _ in builder.MAP_PINS}
         self.assertEqual(nums, {1, 2, 3, 4, 5, 6, 8, 12, 13, 15})
@@ -287,6 +288,17 @@ class TestV31Build(unittest.TestCase):
         # The 10-pin legend covers exactly the pinned stories.
         legend_nums = {n for col in builder.MAP_LEGEND for n, _ in col}
         self.assertEqual(legend_nums, nums)
+        # V3.2 polish: legend header explains the skipped story numbers,
+        # pin 6 is labelled "USA" (story #6 is national-scale), pin 4 is
+        # leader-offset off the frame, Arctic rows 1-2 are tapered.
+        self.assertEqual(builder.LEGEND_TITLE,
+                         "WHERE THE DAY HAPPENED (STORY #)")
+        legend_labels = {n: place for col in builder.MAP_LEGEND
+                         for n, place in col}
+        self.assertEqual(legend_labels[6], "USA")
+        self.assertEqual(builder.PIN_OFFSETS[4], (759, 64))
+        self.assertEqual(builder.WORLD_MAP[1][14:17], "...")
+        self.assertEqual(builder.WORLD_MAP[2][3:5], "..")
 
     def test_moments_strip_removed_and_no_clock_times(self):
         sys.path.insert(0, HERE)
@@ -307,6 +319,14 @@ class TestV31Build(unittest.TestCase):
                                   f"grid text carries a clock time: {field!r}")
         # Grid #5 carries its verified wire attribution.
         self.assertEqual(builder.GRID[1][2], "Reuters")
+        # V3.2 polish: headlines #7/#8/#11 shortened for a uniform gutter
+        # (no fact changed - deks carry the detail).
+        self.assertEqual(builder.GRID[3][3],
+                         "IAEA Seeks Truce on Zaporizhzhia")
+        self.assertEqual(builder.GRID[4][3],
+                         "Record 2,000 Reach Canaries in 24h")
+        self.assertEqual(builder.GRID[7][3],
+                         "Hernandez de Cos Set as ECB Chief")
 
 
 if __name__ == "__main__":
