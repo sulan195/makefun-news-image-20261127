@@ -382,6 +382,83 @@ class TestV33Build(unittest.TestCase):
         self.assertEqual(builder.GRID[7][3],
                          "Hernandez de Cos Set as ECB Chief")
 
+    def test_v34_full_heights_fit_with_footer_frame(self):
+        """V3.4: the page fits at full hero heights (96/68) with an 8 px
+        beige frame below the footer — the V3.3 fallback never shrinks
+        the heroes (it sheds scene height first)."""
+        if not os.path.isdir(self.ART_DIR):
+            self.skipTest("V3 illustration art dir not present on this machine")
+        sys.path.insert(0, HERE)
+        import build_v4 as builder
+        import build_v3 as v3
+        page, y = builder._render(96, 68, 40)
+        self.assertLessEqual(y + 24, 1024,
+                             "V3.4 overflows at full hero heights")
+        page = builder.build()
+        # Footer band is H-24..H-9 navy (16 rows); the bottom 8 rows are
+        # PAPER. (x=20: clear of the centred, anti-aliased footer text.)
+        self.assertEqual(page.getpixel((20, 1008)), v3.NAVY)
+        self.assertEqual(page.getpixel((20, 1015)), v3.NAVY)
+        self.assertEqual(page.getpixel((20, 1016)), v3.PAPER)
+        self.assertEqual(page.getpixel((512, 1023)), v3.PAPER)
+        self.assertEqual(page.getpixel((14, 1023)), v3.PAPER)
+
+    def test_v34_legend_clears_also_header(self):
+        """V3.4: the map legend's lowest red disc sits at least 4 px
+        above the ALSO navy header (V3.3: the header sat exactly on the
+        legend's last row and clipped discs 5/15 + 'Myanmar'/'India')."""
+        if not os.path.isdir(self.ART_DIR):
+            self.skipTest("V3 illustration art dir not present on this machine")
+        sys.path.insert(0, HERE)
+        import build_v4 as builder
+        import build_v3 as v3
+        page = builder.build()
+        lowest_red = None
+        for yy in range(600, 950):
+            for xx in range(786, 1010):
+                if page.getpixel((xx, yy)) == v3.RED:
+                    lowest_red = yy
+        self.assertIsNotNone(lowest_red, "no legend disc found")
+        also_top = None
+        for yy in range(600, 950):
+            if all(page.getpixel((xx, yy)) == v3.NAVY
+                   for xx in range(14, 1010, 17)):
+                also_top = yy
+                break
+        self.assertIsNotNone(also_top, "ALSO header not found")
+        self.assertGreaterEqual(also_top - lowest_red, 4,
+                                f"legend disc bottom {lowest_red} vs "
+                                f"ALSO header top {also_top}")
+
+    def test_v34_top_bar_counts_fifteen_scenes(self):
+        """V3.4: the top bar counts all drawn scenes (3 hero + 12 grid);
+        V3.3 claimed '12 DRAWN SCENES' while drawing 15."""
+        with open(os.path.join(HERE, "build_v4.py")) as f:
+            src = f.read()
+        self.assertIn("15 DRAWN SCENES", src)
+        self.assertNotIn("12 DRAWN SCENES", src)
+
+    def test_v34_scene15_bar_captions(self):
+        """V3.4: scene #15's bars carry their meaning inside the bars
+        ('WITH DEAL' / 'WITHOUT', per the story dek) — V3.3's bare
+        numerals read as unlabeled."""
+        try:
+            from PIL import Image, ImageDraw
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        sys.path.insert(0, HERE)
+        import build_v4 as builder
+        with open(os.path.join(HERE, "build_v4.py")) as f:
+            src = f.read()
+        self.assertIn("WITH DEAL", src)
+        self.assertIn("WITHOUT", src)
+        img = Image.new("RGB", (239, 40), (246, 241, 229))
+        builder.SCENES[15](ImageDraw.Draw(img), 0, 0, 239, 40)
+        white = [(x, y) for y in range(27, 34) for x in range(55, 101)
+                 if img.getpixel((x, y)) == (255, 255, 255)]
+        self.assertGreater(len(white), 5,
+                           "no caption pixels inside the 17% bar")
+
 
 if __name__ == "__main__":
     unittest.main()

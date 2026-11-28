@@ -28,12 +28,14 @@ across regions and fields, 30 stories in all:
   claims that carry them.
 
 Every headline and number was verified against same-day reporting
-before the image was made. V3.3 REDESIGN (28 Nov 2026) rebuilds the front
-page around twelve code-drawn editorial scenes — one per grid story #4–#15
-(painted by `build_v4.py` with flat PIL primitives: Beehive + ballot box,
-golden pagoda, shopping cart + price tag, atom + pylon, migrant boat,
-courthouse + gavel, perfume bottles, bank + €, scales of justice, drone +
-burst, oil derrick + flare, 17% vs 25% tariff bars) — while keeping the
+before the image was made. V3.4 (28 Nov 2026, fix-first after the V3.3
+panel rejection) rebuilds the front page around twelve code-drawn
+editorial scenes — one per grid story #4–#15 (painted by `build_v4.py`
+with flat PIL primitives: Beehive + ballot box, golden pagoda + ICJ
+scales, shopping cart + price tag, atom + pylon, migrant boat,
+courthouse + gavel, perfume bottles, bank + €, courthouse + scales +
+medical cross, drone + burst, oil derrick + flare + advance arrow, 17%
+vs 25% tariff bars labelled WITH DEAL / WITHOUT) — while keeping the
 verified 30 stories, three painted hero illustrations, 10-pin world map,
 ALSO list and DATE CHECK of V2/V3.2 unchanged; no clock time is invented.
 Scenes are drawn illustrations, not photographs. The page is composed by
@@ -42,7 +44,7 @@ Scenes are drawn illustrations, not photographs. The page is composed by
 ## How it works
 
 `main.py` (Python 3.13, standard library only) copies the bundled
-`entry.png` — a 1024×1024 PNG (175,553 bytes, under the 1 MiB gate) —
+`entry.png` — a 1024×1024 PNG (181,484 bytes, under the 1 MiB gate) —
 to `$MAKEFUN_OUTPUT_DIR/entry.png`, verifying first that it is a whole
 PNG or JPEG, at most 1,048,576 bytes and exactly 1024×1024. Two runs
 write byte-identical output (same SHA-256).

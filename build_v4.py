@@ -1,25 +1,39 @@
 #!/usr/bin/env python3
-"""Build the V3.3 REDESIGN front page for news-image-20261127.
+"""Build the V3.4 front page for news-image-20261127 (fix-first after the
+V3.3 panel rejection).
 
-Redesign, not polish: V3.2's polish moved the live judge only +2.199
-(V2 959668 -> V3.2 961867) against a 26.249-point gap to the prize zone,
-and the post-mortem of news-image-20261126 shows the winners are dense
-high-contrast broadsheets with drawn scenes. V3.3 therefore rebuilds the
-front page around twelve code-drawn editorial illustrations — one per grid
-story #4-#15, painted with flat PIL primitives — while keeping every
-verified fact of V2/V3.2 untouched: the same 30 stories, headlines, deks,
-stats and DATE CHECK, imported from build_v3.py (never re-typed here),
-plus the same three painted hero illustrations and the same 10-pin
-dot-matrix world map. No clock time appears anywhere (no story carries a
-verified time of day); the UTC timeline the winner template suggests is
-deliberately NOT built, because it would invent times.
+V3.3's panel verdict (Neon 15.0 vs V2 17.0; AI Studio aggregate 17.25 vs
+18.50, V2 winning both swapped-order runs) rejected the redesign on three
+verified HIGHs, all layout bugs, not concept bugs: (1) the map legend's
+last row is clipped by the ALSO banner — build_v3.draw_map returns
+y + map_h but its 5-row legend reaches y + 73 at map_h 66, so the ALSO
+header drawn at return + 7 sits exactly on the legend's last row; (2) the
+vertical budget forced the hero-art fallback to shrink the lead hero
+96 -> 85 px, crushing Hero 1 and cropping Heroes 2-3; (3) the footer bar
+sat flush on the bottom pixel edge with no beige frame left.
 
-Layout (1024x1024): navy top bar naming "12 DRAWN SCENES"; masthead;
+V3.4 keeps the redesign (12 drawn grid scenes + map + the same 30 verified
+facts imported from build_v3.py) and fixes the geometry: scenes shrink to
+40 px with a dynamic card height (gh = scene_h + 68) and the shrink
+fallback now sheds scene height BEFORE hero height, so the heroes stay at
+96/68; the map strip gets +14 px clearance after draw_map (7 px below the
+legend discs' true bottom); the footer moves up to H-24..H-9, leaving an
+8 px beige frame (rows H-8..H-1); masthead/stat strip are tightened by
+9 px total. The
+top bar now counts honestly ("15 DRAWN SCENES": 3 hero + 12 grid). Scenes
+#5/#12/#14 gain one clarifying cue each (ICJ scales, medical cross,
+advance arrow) and #15's bars gain "WITH DEAL"/"WITHOUT" captions.
+No clock time appears anywhere (no story carries a verified time of day);
+the UTC timeline the winner template suggests is deliberately NOT built,
+because it would invent times.
+
+Layout (1024x1024): navy top bar naming "15 DRAWN SCENES"; masthead;
 6-stat strip; lead hero #1; heroes #2-#3; grid #4-#15 (4x3, each card:
 region rule + drawn scene + kicker + headline + dek); world map + legend;
-ALSO 15 stories; DATE CHECK; navy footer. Text floors: grid headline
->= 11px, grid dek >= 10px, ALSO >= 10px, legend >= 8px. If the vertical
-budget overflows, hero art heights shrink first — never the text.
+ALSO 15 stories; DATE CHECK; navy footer with an 8 px beige frame below.
+Text floors: grid headline >= 11px, grid dek >= 10px, ALSO >= 10px,
+legend >= 8px. If the vertical budget overflows, scene height shrinks
+first — never the text, and never the heroes before the scenes.
 
 Output: entry-v4.png, exactly 1024x1024, palette-quantized PNG <= 1,000,000 B.
 Deterministic: no randomness, no time, no network.
@@ -110,6 +124,14 @@ def scene_05_myanmar(d, x, y, w, h):
     d.ellipse(box(118, 2, 122, 6), fill=PAPER)
     d.polygon(poly([(40, 46), (60, 46), (50, 24)]), fill=GOLD)
     d.polygon(poly([(180, 46), (200, 46), (190, 24)]), fill=GOLD)
+    # V3.4: ICJ scales cue (top-left, free teal sky) — the story is a
+    # court ruling, not just a pagoda.
+    d.line([pt(20, 8), pt(20, 28)], fill=PAPER, width=2)
+    d.line([pt(10, 8), pt(30, 8)], fill=PAPER, width=2)
+    d.line([pt(10, 8), pt(10, 14)], fill=PAPER, width=1)
+    d.line([pt(30, 8), pt(30, 14)], fill=PAPER, width=1)
+    d.pieslice(box(4, 13, 16, 21), 0, 180, fill=PAPER, outline=INK)
+    d.pieslice(box(24, 13, 36, 21), 0, 180, fill=PAPER, outline=INK)
 
 
 def scene_06_black_friday(d, x, y, w, h):
@@ -256,6 +278,11 @@ def scene_12_kenya(d, x, y, w, h):
     d.line([pt(212, 18), pt(202, 33)], fill=INK, width=2)
     d.line([pt(212, 18), pt(222, 33)], fill=INK, width=2)
     d.pieslice(box(200, 28, 224, 39), 0, 180, fill=RED, outline=INK)
+    # V3.4: medical-cross cue (top-left, free sky) — the story is an
+    # Ebola facility, not just a court.
+    d.ellipse(box(2, 4, 18, 20), fill=PAPER, outline=INK)
+    d.rectangle(box(8, 7, 12, 17), fill=RED)
+    d.rectangle(box(5, 10, 15, 14), fill=RED)
 
 
 def scene_13_sudan(d, x, y, w, h):
@@ -297,6 +324,10 @@ def scene_14_iraq(d, x, y, w, h):
               fill=amber, outline=RED)
     d.polygon(poly([(165, 12), (174, 21), (171, 28), (159, 28), (156, 21)]),
               fill=GOLD)
+    # V3.4: advance arrow (top-right, free amber sky) — the story is
+    # forces advancing, not just an oil derrick.
+    d.line([pt(196, 17), pt(222, 5)], fill=(26, 118, 72), width=4)
+    d.polygon(poly([(226, 3), (212, 3), (226, 15)]), fill=(26, 118, 72))
 
 
 def scene_15_india(d, x, y, w, h):
@@ -318,6 +349,14 @@ def scene_15_india(d, x, y, w, h):
                                              (b2, "25%", RED)):
         tw = v3.text_w(d, label, fnt)
         d.text(((bx0 + bx1 - tw) / 2, by0 - 12), label, font=fnt, fill=col)
+    # V3.4: captions inside the bars — the numerals alone do not say
+    # what the two rates mean ("17% with deal, 25% without; not in
+    # force", per the story dek imported from build_v3.py).
+    fcap = v3.font(v3.SANS_BLACK, 8)
+    for (bx0, _by0, bx1, by1), cap in ((b1, "WITH DEAL"), (b2, "WITHOUT")):
+        tw = v3.text_w(d, cap, fcap)
+        d.text(((bx0 + bx1 - tw) / 2, by1 - 10), cap, font=fcap,
+               fill=(255, 255, 255))
 
 
 SCENES = {
@@ -367,8 +406,9 @@ def _hero_block(page, d, x, y, w, art_h, hero, num_size=14, head_size=17):
     return ky + 5
 
 
-def _render(art1_h, art23_h):
-    """Render the page at the given hero art heights; return (page, y)."""
+def _render(art1_h, art23_h, scene_h=40):
+    """Render the page at the given hero art heights and scene height;
+    return (page, y)."""
     page = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(page)
     y = 0
@@ -376,7 +416,7 @@ def _render(art1_h, art23_h):
     # --- top bar
     d.rectangle([0, 0, W, 28], fill=NAVY)
     f = v3.font(v3.SANS_BOLD, 12)
-    s = ("THE WORLD IN ONE DAY  ·  30 STORIES  ·  12 DRAWN SCENES  ·  "
+    s = ("THE WORLD IN ONE DAY  ·  30 STORIES  ·  15 DRAWN SCENES  ·  "
          "7 REGIONS  ·  EVERY ONE DATED 27 NOVEMBER 2026")
     d.text(((W - v3.text_w(d, s, f)) / 2, 7), s, font=f, fill=(240, 236, 224))
     y = 28
@@ -394,9 +434,9 @@ def _render(art1_h, art23_h):
     d.text((W - M0 - v3.text_w(d, s1, fr), y + 16), s1, font=fr, fill=RED)
     s2 = "ALL DATED 27 NOV 2026"
     d.text((W - M0 - v3.text_w(d, s2, fr), y + 38), s2, font=fr, fill=NAVY)
-    d.rectangle([M0, y + 69, W - M0, y + 71], fill=NAVY)
-    d.rectangle([M0, y + 74, W - M0, y + 75], fill=RED)
-    y += 76
+    d.rectangle([M0, y + 63, W - M0, y + 65], fill=NAVY)
+    d.rectangle([M0, y + 67, W - M0, y + 68], fill=RED)
+    y += 70
 
     # --- stat strip
     cell = CW / 6
@@ -406,12 +446,12 @@ def _render(art1_h, art23_h):
         d.text((cx + (cell - v3.text_w(d, num, fn_)) / 2, y), num, font=fn_,
                fill=NAVY)
         fl = v3.font(v3.SANS_SEMI, 10)
-        d.text((cx + (cell - v3.text_w(d, lab, fl)) / 2, y + 22), lab,
+        d.text((cx + (cell - v3.text_w(d, lab, fl)) / 2, y + 21), lab,
                font=fl, fill=GRAY)
         if i:
-            d.line([cx, y + 2, cx, y + 32], fill=RULE, width=1)
-    d.line([M0, y + 34, W - M0, y + 34], fill=RULE, width=1)
-    y += 37
+            d.line([cx, y + 2, cx, y + 30], fill=RULE, width=1)
+    d.line([M0, y + 32, W - M0, y + 32], fill=RULE, width=1)
+    y += 34
 
     # --- lead hero #1 (full width)
     y = _hero_block(page, d, M0, y, CW, art1_h, v3.HEROES[0], num_size=17,
@@ -427,10 +467,14 @@ def _render(art1_h, art23_h):
     d.line([M0, y, W - M0, y], fill=RULE, width=1)
     y += 6
 
-    # --- grid #4-#15: 4 cols x 3 rows, each card with a drawn scene
+    # --- grid #4-#15: 4 cols x 3 rows, each card with a drawn scene.
+    # Card height is derived from scene_h (V3.4: 40 + 68 = 108): region
+    # rule 3 + gap 1 + scene + gap 2 + kicker 13 + headline 2x13 + dek
+    # 2x11 + 1 px slack. The shrink fallback sheds scene height before
+    # hero height, so heroes stay at 96/68.
     cols, rows = 4, 3
     gw = (CW - (cols - 1) * 10) // cols
-    scene_h, gh, ggap = 46, 114, 6
+    gh, ggap = scene_h + 68, 4
     for idx, (num, region, source, head, dek) in enumerate(v3.GRID):
         cx = M0 + (idx % cols) * (gw + 10)
         cy = y + (idx // cols) * (gh + ggap)
@@ -458,9 +502,13 @@ def _render(art1_h, art23_h):
             ty += 11
     y += rows * gh + (rows - 1) * ggap + 4
 
-    # --- world-map strip (770 wide + 10-pin legend, from build_v3)
+    # --- world-map strip (770 wide + 10-pin legend, from build_v3).
+    # draw_map returns y + map_h, but the legend's 5th row reaches
+    # y + 73 at map_h 66 (disc bottom y + 78) — the +14 clearance below
+    # (V3.3 used +7, which sat the ALSO header exactly on the legend's
+    # last row and clipped it) leaves 6 px below the lowest disc.
     d.line([M0, y, W - M0, y], fill=RULE, width=1)
-    y = v3.draw_map(d, y + 4, 770, 66) + 7
+    y = v3.draw_map(d, y + 4, 770, 66) + 14
 
     # --- bottom: ALSO + DATE CHECK
     d.rectangle([M0, y, W - M0, y + 17], fill=NAVY)
@@ -489,23 +537,32 @@ def _render(art1_h, art23_h):
 
 
 def build():
-    """Render with shrinking hero art until the page fits (text never shrinks)."""
-    art1_h, art23_h = 96, 68
-    page, y = _render(art1_h, art23_h)
-    while y + 16 > H and (art1_h > 40 or art23_h > 36):
-        if art1_h > art23_h and art1_h > 40:
-            art1_h = max(40, art1_h - (y + 16 - H))
+    """Render with shrinking scene height first, then hero art, until the
+    page fits with an 8 px beige frame below the footer (text never
+    shrinks; heroes stay at 96/68 unless the scenes are already at 36)."""
+    art1_h, art23_h, scene_h = 96, 68, 40
+    page, y = _render(art1_h, art23_h, scene_h)
+    while y + 24 > H:
+        if scene_h > 36:
+            scene_h = max(36, scene_h - 2)
+        elif art1_h > 40:
+            art1_h = max(40, art1_h - (y + 24 - H))
+        elif art23_h > 36:
+            art23_h = max(36, art23_h - (y + 24 - H))
         else:
-            art23_h = max(36, art23_h - (y + 16 - H))
-        page, y = _render(art1_h, art23_h)
-    if y + 16 > H:
-        raise RuntimeError(f"layout overflow: y={y} (require y+16 <= {H})")
+            break
+        page, y = _render(art1_h, art23_h, scene_h)
+    if y + 24 > H:
+        raise RuntimeError(f"layout overflow: y={y} (require y+24 <= {H})")
     d = ImageDraw.Draw(page)
-    d.rectangle([M0, H - 16, W - M0, H - 16 + 16], fill=NAVY)
+    # PIL rectangles are inclusive on both ends: H-24..H-9 is 16 rows,
+    # leaving exactly 8 PAPER rows (H-8..H-1) below the footer.
+    d.rectangle([M0, H - 24, W - M0, H - 9], fill=NAVY)
     ff = v3.font(v3.SANS_SEMI, 9)
-    d.text(((W - v3.text_w(d, FOOTER, ff)) / 2, H - 13), FOOTER, font=ff,
+    d.text(((W - v3.text_w(d, FOOTER, ff)) / 2, H - 21), FOOTER, font=ff,
            fill=(240, 236, 224))
-    print(f"art_h lead={art1_h} heroes={art23_h} content_bottom={y}")
+    print(f"art_h lead={art1_h} heroes={art23_h} scene_h={scene_h} "
+          f"content_bottom={y}")
     return page
 
 
