@@ -16,9 +16,10 @@ the lead dek's "Sweden walks out" overstated the objection.
 
 V3.5 restores the heroes to V2 scale (lead 180, Heroes 2-3 104) and pays
 for the +120 px without touching any verified V3.4 fix: grid scenes go
-40 -> 32 px and the card allowance is recomputed from the real worst
-card (headline 2 lines + dek 1 line = scene + 56, so gh = scene_h + 58);
-masthead/stat strip/top bar tighten by 15 px total; hero text blocks use
+40 -> 31 px and the card allowance is recomputed from the real worst
+card (headline 2 lines + dek 1 line = scene + 56, so gh = scene_h + 57);
+masthead/top bar tighten and the stat strip is sized so its sublabels
+clear its bottom rule (36 px; see the V3.5.1 note below); hero text blocks use
 V2's dek metrics for Heroes 2-3 (11 px font, 14 px advance); the ALSO
 list reflows from 3 columns x 5 rows to 5 columns x 3 rows at the same
 10 px floor. The map strip is untouched: legend discs 5 (Myanmar) and 15
@@ -30,6 +31,14 @@ and scene #15 keeps its bar captions. Pin 12 moves to its true position
 for the F-16 package, "Sweden balks at"); no fact, figure or date of any
 story changes. No clock time appears anywhere (no story carries a
 verified time of day).
+
+V3.5.1 (same evening; AI Studio panel finding, verified by crop zoom and
+PIL glyph metrics): the first V3.5 cut tightened the stat strip to 31 px,
+which let its bottom rule (+29) and the hero band (+31) slice the six
+stat sublabels (glyph bottom +34). The strip returns to 36 px with the
+rule at +34, paid for by scenes 32 -> 31 and the card allowance 58 -> 57;
+the heroes stay 180/104 and no wording, story or other verified fix
+changes.
 
 Layout (1024x1024): navy top bar naming "15 DRAWN SCENES"; masthead;
 6-stat strip; lead hero #1; heroes #2-#3; grid #4-#15 (4x3, each card:
@@ -450,7 +459,8 @@ def _render(art1_h, art23_h, scene_h=32):
     d.rectangle([M0, y + 61, W - M0, y + 62], fill=RED)
     y += 64
 
-    # --- stat strip (V3.5: 31 px)
+    # --- stat strip (V3.5.1: 36 px — sublabel glyphs end at +34
+    # exclusive; bottom rule at +34, hero band top at +36)
     cell = CW / 6
     for i, (num, lab) in enumerate(v3.STATS):
         cx = M0 + i * cell
@@ -461,9 +471,9 @@ def _render(art1_h, art23_h, scene_h=32):
         d.text((cx + (cell - v3.text_w(d, lab, fl)) / 2, y + 20), lab,
                font=fl, fill=GRAY)
         if i:
-            d.line([cx, y + 2, cx, y + 27], fill=RULE, width=1)
-    d.line([M0, y + 29, W - M0, y + 29], fill=RULE, width=1)
-    y += 31
+            d.line([cx, y + 2, cx, y + 32], fill=RULE, width=1)
+    d.line([M0, y + 34, W - M0, y + 34], fill=RULE, width=1)
+    y += 36
 
     # --- lead hero #1 (full width)
     y = _hero_block(page, d, M0, y, CW, art1_h, v3.HEROES[0], num_size=17,
@@ -482,14 +492,14 @@ def _render(art1_h, art23_h, scene_h=32):
     y += 4
 
     # --- grid #4-#15: 4 cols x 3 rows, each card with a drawn scene.
-    # Card height is derived from scene_h (V3.5: scene + 58): region
+    # Card height is derived from scene_h (V3.5.1: scene + 57): region
     # rule 3 + gap 1 + scene + gap 2 + kicker 13 + headline + dek, where
     # the text allowance is the measured worst card in the data (headline
     # 2 lines + dek 1 line, or 1 + 2: 39 px) + 19 px of fixed spacing and
     # slack. The shrink fallback sheds scene height before hero height.
     cols, rows = 4, 3
     gw = (CW - (cols - 1) * 10) // cols
-    gh, ggap = scene_h + 58, 3
+    gh, ggap = scene_h + 57, 3
     for idx, (num, region, source, head, dek) in enumerate(v3.GRID):
         cx = M0 + (idx % cols) * (gw + 10)
         cy = y + (idx // cols) * (gh + ggap)
@@ -558,8 +568,8 @@ def build():
     """Render with shrinking scene height first, then hero art down to
     its V2 floors (176/100), until the page fits with an 8 px beige
     frame below the footer (text never shrinks). V3.5 targets are the
-    V2 hero heights: lead 180, Heroes 2-3 104, scenes 32."""
-    art1_h, art23_h, scene_h = 180, 104, 32
+    V2 hero heights: lead 180, Heroes 2-3 104, scenes 31."""
+    art1_h, art23_h, scene_h = 180, 104, 31
     page, y = _render(art1_h, art23_h, scene_h)
     while y + 24 > H:
         if scene_h > 24:

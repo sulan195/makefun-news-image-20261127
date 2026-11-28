@@ -384,7 +384,7 @@ class TestV33Build(unittest.TestCase):
 
     def test_v35_full_heights_fit_with_footer_frame(self):
         """V3.5: the page fits at the restored V2 hero heights (180/104,
-        scenes 32) with an 8 px beige frame below the footer — the
+        scenes 31) with an 8 px beige frame below the footer — the
         shrink fallback sheds scene height first and never takes the
         heroes below their V2 floors (176/100)."""
         if not os.path.isdir(self.ART_DIR):
@@ -392,7 +392,7 @@ class TestV33Build(unittest.TestCase):
         sys.path.insert(0, HERE)
         import build_v4 as builder
         import build_v3 as v3
-        page, y = builder._render(180, 104, 32)
+        page, y = builder._render(180, 104, 31)
         self.assertLessEqual(y + 24, 1024,
                              "V3.5 overflows at full hero heights")
         page = builder.build()
