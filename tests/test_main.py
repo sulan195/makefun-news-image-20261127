@@ -162,6 +162,27 @@ class TestEntryImage(unittest.TestCase):
         width, height = entry_main.png_dimensions(data)
         self.assertEqual((width, height), (1024, 1024))
 
+    def test_png_rejects_oversize_dimensions_before_decompress(self):
+        """GPT-OSS 120B V3.3 MEDIUM (verified): a PNG whose IHDR claims
+        >1024x1024 is rejected before its IDAT payload is expanded, so a
+        small file cannot force a huge decompression."""
+        sys.path.insert(0, HERE)
+        import main as entry_main
+
+        def chunk(ctype, payload):
+            body = ctype + payload
+            return (struct.pack(">I", len(payload)) + body +
+                    struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF))
+
+        w, h = 2048, 2048
+        ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+        raw = b"\x00" * (h * (1 + w * 3))
+        data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) +
+                chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+        self.assertLessEqual(len(data), 1_048_576)
+        with self.assertRaises(ValueError):
+            entry_main.png_dimensions(data)
+
     def test_jpeg_round_trip_if_pillow_available(self):
         try:
             from PIL import Image

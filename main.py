@@ -92,6 +92,13 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
         raise ValueError("PNG has no IDAT chunk (no image data)")
     if not seen_iend:
         raise ValueError("PNG is missing its IEND chunk")
+    # Bound the decompressed size BEFORE decompressing: the gate allows at
+    # most 1024x1024, so a header claiming more is rejected without ever
+    # expanding its IDAT payload (decompression-bomb guard).
+    if width > MAX_DIMENSION or height > MAX_DIMENSION:
+        raise ValueError(
+            f"PNG claims {width}x{height}, over the "
+            f"{MAX_DIMENSION}x{MAX_DIMENSION} gate")
     try:
         zlib.decompress(b"".join(idat_parts))
     except zlib.error as exc:
