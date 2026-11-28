@@ -13,9 +13,9 @@ A newspaper front page — masthead "THE WORLD", date line "Friday,
 across regions and fields, 30 stories in all:
 
 - **Lead:** EU leaders deadlock on the €1.8tn budget and €45bn Ukraine
-  loan in Brussels; Sweden walks out; decision moves to December.
+  loan in Brussels; Sweden balks; decision moves to December.
 - **Kyiv:** Zelenskyy warns Russia plans a major offensive within days;
-  the US clears $621.9m in military aid.
+  the US clears a $621.9m F-16 arms sale.
 - **Red Sea:** Houthis claim strikes on Saudi ports Jizan and the Ras
   Tanura refinery; coalition forces say drones were downed.
 - **London:** Tube drivers start the first of eight strike days.
@@ -28,7 +28,14 @@ across regions and fields, 30 stories in all:
   claims that carry them.
 
 Every headline and number was verified against same-day reporting
-before the image was made. V3.4 (28 Nov 2026, fix-first after the V3.3
+before the image was made. V3.5 (28 Nov 2026, fix-first after the V3.4
+panel rejection) restores the three hero illustrations to V2 scale
+(lead 180 px, Heroes 2–3 104 px — V3.4's 96/68 px slits cropped the
+lead chamber, Hero 3's mast and its drones), moves map pin 12 (Nairobi)
+to its true position, and corrects three wordings (stories dated
+24–27 Nov, not all 27 Nov; the $621.9m F-16 package is an arms sale,
+not military aid; Sweden balks, not walks out) — no fact changes.
+V3.4 (28 Nov 2026, fix-first after the V3.3
 panel rejection) rebuilds the front page around twelve code-drawn
 editorial scenes — one per grid story #4–#15 (painted by `build_v4.py`
 with flat PIL primitives: Beehive + ballot box, golden pagoda + ICJ
@@ -44,7 +51,7 @@ Scenes are drawn illustrations, not photographs. The page is composed by
 ## How it works
 
 `main.py` (Python 3.13, standard library only) copies the bundled
-`entry.png` — a 1024×1024 PNG (181,484 bytes, under the 1 MiB gate) —
+`entry.png` — a 1024×1024 PNG (258,706 bytes, under the 1 MiB gate) —
 to `$MAKEFUN_OUTPUT_DIR/entry.png`, verifying first that it is a whole
 PNG or JPEG, at most 1,048,576 bytes and exactly 1024×1024. Two runs
 write byte-identical output (same SHA-256).

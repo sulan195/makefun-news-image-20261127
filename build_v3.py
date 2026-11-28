@@ -127,7 +127,7 @@ def cover(img, box_w, box_h, border_frac=0.035, y_bias=0.5):
 STATS = [
     ("€1.8tn", "EU budget stalled"),
     ("€45bn", "Ukraine loan hold"),
-    ("$621.9m", "US Ukraine aid"),
+    ("$621.9m", "Ukraine arms sale"),
     ("$517m", "EU cartel fine"),
     ("2,000", "Canary arrivals"),
     ("$12.9bn", "US Black Fri est."),
@@ -137,13 +137,13 @@ HEROES = [
     dict(num=1, region="EUROPE", source="Reuters/AP", status=("REPORTED", NAVY),
          art="media-generation-hero-eu-deadlock-0-b3f01720-1ea4-478a-ad75-8ac1e478219d.webp",
          headline="EU Leaders Deadlock on €1.8tn Budget and €45bn Kyiv Loan",
-         dek="Brussels talks collapse after Sweden walks out over 2028–2034 "
+         dek="Brussels talks collapse after Sweden balks at 2028–2034 "
              "spending (~€1.7–1.8tn) and the Ukraine loan; decision moves to Dec."),
     dict(num=2, region="EUROPE", source="Reuters/AP", status=("OFFICIALS SAY", GOLD),
          art="media-generation-hero-kyiv-searchlights-0-751470c6-03eb-4357-ab6c-ec6c94e3780e.webp",
-         headline="Zelenskyy Warns of Russian Push; US Clears $621.9m Aid",
+         headline="Zelenskyy Warns of Russian Push; US Clears $621.9m Arms Sale",
          dek="Kyiv warns Moscow plans a major offensive within days "
-             "[OFFICIALS SAY], as Washington approves $621.9m military aid [REPORTED]."),
+             "[OFFICIALS SAY], as Washington clears $621.9m F-16 arms sale [REPORTED]."),
     dict(num=3, region="MIDEAST", source="Reuters", status=("CLAIM", RED),
          art="media-generation-hero-red-sea-tanker-0-014b286f-6822-41ee-a952-1a2e51a5d721.webp",
          headline="Houthis Claim Saudi Port Hits; Coalition Downs Red Sea Drones",
@@ -221,10 +221,12 @@ MAP_PINS = [
 
 # Offset disc centres (map-local px at map_w=770, map_h=78) for cluster 3/12/13
 # so discs sit ~39–63 px apart, plus pin 4 (V3.2, 4 px up off the frame);
-# true positions get r=2 NAVY dots + 1px RED leader lines.
+# true positions get r=2 NAVY dots + 1px RED leader lines. Pin 12 corrected
+# in V3.5: (462, 63) sat ~15.5 px too far south (off Africa's southern tip);
+# (464, 47.5) is Nairobi's true position at this scale.
 PIN_OFFSETS = {
     3: (490, 27),
-    12: (462, 63),
+    12: (464, 47.5),
     13: (429, 43),
     4: (759, 64),  # V3.2: nudge Wellington 4 px up off the frame (true y 68)
 }
@@ -257,7 +259,7 @@ ALSO = [
     (30, "India Int'l Trade Fair closes, Delhi"),
 ]
 
-DATE_CHECK = ("DATE CHECK — ALL 30 STORIES REPORTED 27 NOV 2026. LEFT OUT: "
+DATE_CHECK = ("DATE CHECK — 30 STORIES DATED 24–27 NOV 2026. LEFT OUT: "
               "Cairo fuel-truck fire (25 Nov) · Bangkok blast, Gaza strikes "
               "(26 Nov) · Macy's delay, Kim visit, Yoon acquittal, Serbia "
               "vote — all 26 Nov.")

@@ -382,18 +382,19 @@ class TestV33Build(unittest.TestCase):
         self.assertEqual(builder.GRID[7][3],
                          "Hernandez de Cos Set as ECB Chief")
 
-    def test_v34_full_heights_fit_with_footer_frame(self):
-        """V3.4: the page fits at full hero heights (96/68) with an 8 px
-        beige frame below the footer — the V3.3 fallback never shrinks
-        the heroes (it sheds scene height first)."""
+    def test_v35_full_heights_fit_with_footer_frame(self):
+        """V3.5: the page fits at the restored V2 hero heights (180/104,
+        scenes 32) with an 8 px beige frame below the footer — the
+        shrink fallback sheds scene height first and never takes the
+        heroes below their V2 floors (176/100)."""
         if not os.path.isdir(self.ART_DIR):
             self.skipTest("V3 illustration art dir not present on this machine")
         sys.path.insert(0, HERE)
         import build_v4 as builder
         import build_v3 as v3
-        page, y = builder._render(96, 68, 40)
+        page, y = builder._render(180, 104, 32)
         self.assertLessEqual(y + 24, 1024,
-                             "V3.4 overflows at full hero heights")
+                             "V3.5 overflows at full hero heights")
         page = builder.build()
         # Footer band is H-24..H-9 navy (16 rows); the bottom 8 rows are
         # PAPER. (x=20: clear of the centred, anti-aliased footer text.)
@@ -437,6 +438,32 @@ class TestV33Build(unittest.TestCase):
             src = f.read()
         self.assertIn("15 DRAWN SCENES", src)
         self.assertNotIn("12 DRAWN SCENES", src)
+
+    def test_v35_pin12_true_position(self):
+        """V3.5: pin 12 (Nairobi) sits at its true position (464, 47.5);
+        V3.4's (462, 63) put the disc ~15.5 px too far south, off
+        Africa's southern tip."""
+        sys.path.insert(0, HERE)
+        import build_v3 as builder
+        self.assertEqual(builder.PIN_OFFSETS[12], (464, 47.5))
+
+    def test_v35_wording_corrections(self):
+        """V3.5 wording (facts unchanged): the date claim states the
+        honest 24-27 Nov range; the $621.9m F-16 package is an arms
+        sale, not 'military aid'; the lead dek no longer says Sweden
+        'walks out'."""
+        sys.path.insert(0, HERE)
+        import build_v3 as builder
+        self.assertIn("24–27 NOV 2026", builder.DATE_CHECK)
+        self.assertNotIn("ALL 30 STORIES REPORTED", builder.DATE_CHECK)
+        hero2 = builder.HEROES[1]
+        self.assertIn("Arms Sale", hero2["headline"])
+        self.assertIn("F-16 arms sale", hero2["dek"])
+        self.assertNotIn("military aid", hero2["dek"])
+        self.assertNotIn("walks out", builder.HEROES[0]["dek"])
+        self.assertIn("balks at", builder.HEROES[0]["dek"])
+        stat_labels = {num: lab for num, lab in builder.STATS}
+        self.assertEqual(stat_labels["$621.9m"], "Ukraine arms sale")
 
     def test_v34_scene15_bar_captions(self):
         """V3.4: scene #15's bars carry their meaning inside the bars
