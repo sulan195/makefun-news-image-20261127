@@ -6,11 +6,16 @@ Your program writes one image that sums up the world's news of Friday
 
 The entry image is the bundled `entry.png` beside this file: a 1024x1024
 PNG front page ("THE WORLD — Friday 27 November 2026", 30 stories, drawn
-editorial illustrations, no photographs). This program copies it byte for
-byte to $MAKEFUN_OUTPUT_DIR/entry.png (default /output) after verifying
-the competition gates: a whole PNG or JPEG, at most 1,048,576 bytes and
-at most 1024x1024 pixels, exactly 1024x1024 for this entry. Two runs
-write byte-identical output (same SHA-256).
+editorial illustrations, no photographs). V3 (revision, 28 Nov 2026) keeps
+V2's verified 30 stories and three painted hero illustrations, and adds
+two strips from the winners' template: "THE DAY IN FIVE MOMENTS" and a
+dot-matrix world map with story-numbered pins; the page is composed by
+`build_v3.py` (PIL) from the session's illustration art. The bundled image
+is 219,646 bytes, sha256 cbcd2b4514e92ca654f552f0df4f2b336076b961e245552d2678bbf27198a617.
+This program copies it byte for byte to $MAKEFUN_OUTPUT_DIR/entry.png
+(default /output) after verifying the competition gates: a whole PNG or
+JPEG, at most 1,048,576 bytes and exactly 1024x1024 pixels. Two runs write
+byte-identical output (same SHA-256).
 
 Usage:
     python3 main.py [--report]
@@ -42,13 +47,15 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
     """Read width/height from a PNG byte string and prove it is whole.
 
     Walks every chunk, verifies each chunk's CRC, records dimensions from
-    IHDR, and requires the IEND chunk at the end. Raises ValueError on
-    any structural problem.
+    IHDR, requires at least one IDAT chunk carrying image data, and
+    requires the IEND chunk at the end. Raises ValueError on any
+    structural problem.
     """
     if len(data) < 8 or data[:8] != PNG_SIGNATURE:
         raise ValueError("not a PNG byte string (bad signature)")
     pos = 8
     width = height = None
+    seen_idat = False
     seen_iend = False
     while pos + 8 <= len(data):
         (length,) = struct.unpack(">I", data[pos:pos + 4])
@@ -65,6 +72,10 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
             if length != 13:
                 raise ValueError("PNG IHDR has the wrong length")
             width, height = struct.unpack(">II", chunk[4:12])
+        if ctype == b"IDAT":
+            if length == 0:
+                raise ValueError("PNG IDAT chunk is empty")
+            seen_idat = True
         if ctype == b"IEND":
             seen_iend = True
             if end != len(data):
@@ -73,6 +84,8 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
         pos = end
     if width is None or height is None:
         raise ValueError("PNG has no IHDR chunk")
+    if not seen_idat:
+        raise ValueError("PNG has no IDAT chunk (no image data)")
     if not seen_iend:
         raise ValueError("PNG is missing its IEND chunk")
     return width, height
@@ -83,7 +96,8 @@ def jpeg_dimensions(data: bytes) -> tuple[int, int]:
 
     Walks the full marker sequence: records dimensions at the first SOF
     frame marker (any legal frame type), requires a SOS scan segment after
-    it, and requires the EOI marker at the end. Skips 0xFF fill bytes
+    it with at least one byte of scan data before the EOI marker, and
+    requires the EOI marker at the end. Skips 0xFF fill bytes
     between markers. Raises ValueError on any structural problem.
     """
     if len(data) < 4 or data[:2] != JPEG_SOI:
@@ -95,6 +109,7 @@ def jpeg_dimensions(data: bytes) -> tuple[int, int]:
     pos = 2
     width = height = None
     seen_sos = False
+    scan_start = None
     while pos + 1 < len(data):
         if data[pos] != 0xFF:
             raise ValueError(f"JPEG marker expected at offset {pos}")
@@ -122,12 +137,15 @@ def jpeg_dimensions(data: bytes) -> tuple[int, int]:
                 ">HH", data[pos + 5:pos + 9])
         if marker == 0xDA:  # SOS: scan data follows; skip to EOI
             seen_sos = True
+            scan_start = pos + 2 + seg_len
             break
         pos += 2 + seg_len
     if width is None or height is None:
         raise ValueError("JPEG has no SOF frame marker")
     if not seen_sos:
         raise ValueError("JPEG has no SOS scan segment")
+    if scan_start is None or len(data) - 2 <= scan_start:
+        raise ValueError("JPEG has no scan data between SOS and EOI")
     return width, height
 
 

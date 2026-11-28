@@ -105,6 +105,40 @@ class TestEntryImage(unittest.TestCase):
             entry_main.validate_image(b"\x89PNG\r\n\x1a\n" +
                                       b"\x00" * 1_048_576)
 
+    def test_rejects_png_without_idat(self):
+        sys.path.insert(0, HERE)
+        import main as entry_main
+        # Minimal PNG: signature + IHDR + IEND, valid CRCs, but no IDAT.
+        def chunk(ctype, payload):
+            body = ctype + payload
+            return (struct.pack(">I", len(payload)) + body +
+                    struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF))
+        ihdr = struct.pack(">IIBBBBB", 8, 6, 8, 2, 0, 0, 0)
+        data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) +
+                chunk(b"IEND", b""))
+        with self.assertRaises(ValueError):
+            entry_main.validate_image(data)
+
+    def test_rejects_jpeg_without_scan_data(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        sys.path.insert(0, HERE)
+        import main as entry_main
+        img = Image.new("RGB", (8, 6), (10, 20, 30))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "tiny.jpg")
+            img.save(path, format="JPEG")
+            with open(path, "rb") as f:
+                data = f.read()
+        sos = data.find(b"\xff\xda")
+        self.assertNotEqual(sos, -1)
+        (seg_len,) = struct.unpack(">H", data[sos + 2:sos + 4])
+        cut = data[:sos + 2 + seg_len] + b"\xff\xd9"
+        with self.assertRaises(ValueError):
+            entry_main.validate_image(cut)
+
     def test_png_dimensions(self):
         sys.path.insert(0, HERE)
         import main as entry_main
@@ -160,6 +194,73 @@ class TestEntryImage(unittest.TestCase):
                 data = f.read()
         with self.assertRaises(ValueError):
             entry_main.validate_image(data + b"\x00" * 4)
+
+
+class TestV3Build(unittest.TestCase):
+    """V3 builder: the bundled entry.png is exactly what build_v3.py renders,
+    and two builds are byte-identical (the grader runs main.py twice, and
+    the image itself must be reproducible from the builder)."""
+
+    ART_DIR = os.environ.get(
+        "NEWS27_ART_DIR",
+        "/home/hatch/workspace/makefun/push-20261128/news27-art")
+
+    def _run_builder(self):
+        return subprocess.run(
+            [sys.executable, os.path.join(HERE, "build_v3.py")],
+            capture_output=True, text=True, timeout=120,
+            env={**os.environ, "NEWS27_ART_DIR": self.ART_DIR})
+
+    def test_bundled_image_matches_builder_output(self):
+        if not os.path.isdir(self.ART_DIR):
+            self.skipTest("V3 illustration art dir not present on this machine")
+        # build_v3.py writes entry-v3.png beside itself (the repo root).
+        proc = self._run_builder()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        built = os.path.join(HERE, "entry-v3.png")
+        self.assertTrue(os.path.exists(built))
+        self.assertEqual(sha256_file(built), sha256_file(ENTRY))
+
+    def test_builder_is_deterministic(self):
+        if not os.path.isdir(self.ART_DIR):
+            self.skipTest("V3 illustration art dir not present on this machine")
+        # Build first, then hash — a clean checkout has no entry-v3.png yet.
+        proc = self._run_builder()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        first = sha256_file(os.path.join(HERE, "entry-v3.png"))
+        proc = self._run_builder()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        second = sha256_file(os.path.join(HERE, "entry-v3.png"))
+        self.assertEqual(first, second)
+
+    def test_map_bitmap_shape_and_pins_in_bounds(self):
+        sys.path.insert(0, HERE)
+        import build_v3 as builder
+        self.assertEqual(len(builder.WORLD_MAP), 20)
+        for row in builder.WORLD_MAP:
+            self.assertEqual(len(row), 72)
+            self.assertTrue(set(row) <= {"#", "."})
+        for _, lon, lat in builder.MAP_PINS:
+            self.assertTrue(-180 <= lon <= 180)
+            self.assertTrue(-60 <= lat <= 90)
+        # No two pins overlap: discs are r=6, so centres must be >= 12 px
+        # apart (pins 3/12/13 kiss at 12.5-12.8 px — verified legible).
+        pts = [(round(14 + (lon + 180) / 360 * 630),
+                round((90 - lat) / 150 * 66))
+               for _, lon, lat in builder.MAP_PINS]
+        for i in range(len(pts)):
+            for j in range(i + 1, len(pts)):
+                dx = pts[i][0] - pts[j][0]
+                dy = pts[i][1] - pts[j][1]
+                self.assertGreaterEqual(dx * dx + dy * dy, 12 * 12)
+
+    def test_no_clock_times_in_moments(self):
+        sys.path.insert(0, HERE)
+        import build_v3 as builder
+        import re
+        for _, cap in builder.MOMENTS:
+            self.assertIsNone(re.search(r"\d{1,2}:\d{2}", cap),
+                              f"moment caption carries a clock time: {cap!r}")
 
 
 if __name__ == "__main__":
