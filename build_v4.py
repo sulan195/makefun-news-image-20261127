@@ -511,6 +511,7 @@ def build():
 def main():
     page = build()
     out = os.path.join(HERE, "entry-v4.png")
+    size = None
     for colors in (256, 192, 128, 96):
         q = page.quantize(colors=colors, method=Image.MEDIANCUT,
                           dither=Image.FLOYDSTEINBERG)
@@ -519,6 +520,9 @@ def main():
         print(f"colors={colors} bytes={size}")
         if size <= 1_000_000:
             break
+    if size is None or size > 1_000_000:
+        raise SystemExit(f"error: built image is {size} bytes, over the "
+                         f"1,000,000 byte gate even at 96 colours")
     print("saved", out)
 
 
