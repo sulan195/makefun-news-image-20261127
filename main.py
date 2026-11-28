@@ -6,12 +6,16 @@ Your program writes one image that sums up the world's news of Friday
 
 The entry image is the bundled `entry.png` beside this file: a 1024x1024
 PNG front page ("THE WORLD — Friday 27 November 2026", 30 stories, drawn
-editorial illustrations, no photographs). V3 (revision, 28 Nov 2026) keeps
-V2's verified 30 stories and three painted hero illustrations, and adds
-two strips from the winners' template: "THE DAY IN FIVE MOMENTS" and a
-dot-matrix world map with story-numbered pins; the page is composed by
+editorial illustrations, no photographs). V3.1 (revision, 28 Nov 2026) keeps
+V2/V3's verified 30 stories and three painted hero illustrations; it deletes
+V3's "THE DAY IN FIVE MOMENTS" strip (it duplicated the heroes and the
+$12.9bn stat with no new information) and widens the dot-matrix world map
+to 770x78 with 10 story-numbered pins (5 Myanmar and 15 India added), a
+two-column pin legend filling the right column, leader-separated cluster
+pins 3/12/13, and open Mediterranean and Red Sea channels; grid #5 carries
+its verified Reuters wire attribution. The page is composed by
 `build_v3.py` (PIL) from the session's illustration art. The bundled image
-is 219,646 bytes, sha256 cbcd2b4514e92ca654f552f0df4f2b336076b961e245552d2678bbf27198a617.
+is 243,921 bytes, sha256 3677237bcf2f2cf8614bcbd5bd7bb9c80b8f98d01c925d2f5a8eb4aee682911e.
 This program copies it byte for byte to $MAKEFUN_OUTPUT_DIR/entry.png
 (default /output) after verifying the competition gates: a whole PNG or
 JPEG, at most 1,048,576 bytes and exactly 1024x1024 pixels. Two runs write
@@ -47,9 +51,9 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
     """Read width/height from a PNG byte string and prove it is whole.
 
     Walks every chunk, verifies each chunk's CRC, records dimensions from
-    IHDR, requires at least one IDAT chunk carrying image data, and
-    requires the IEND chunk at the end. Raises ValueError on any
-    structural problem.
+    IHDR, requires at least one IDAT chunk carrying image data, decompresses
+    the IDAT payload to prove it is valid zlib data, and requires the IEND
+    chunk at the end. Raises ValueError on any structural problem.
     """
     if len(data) < 8 or data[:8] != PNG_SIGNATURE:
         raise ValueError("not a PNG byte string (bad signature)")
@@ -57,6 +61,7 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
     width = height = None
     seen_idat = False
     seen_iend = False
+    idat_parts = []
     while pos + 8 <= len(data):
         (length,) = struct.unpack(">I", data[pos:pos + 4])
         ctype = data[pos + 4:pos + 8]
@@ -76,6 +81,7 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
             if length == 0:
                 raise ValueError("PNG IDAT chunk is empty")
             seen_idat = True
+            idat_parts.append(chunk[4:])
         if ctype == b"IEND":
             seen_iend = True
             if end != len(data):
@@ -88,6 +94,10 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
         raise ValueError("PNG has no IDAT chunk (no image data)")
     if not seen_iend:
         raise ValueError("PNG is missing its IEND chunk")
+    try:
+        zlib.decompress(b"".join(idat_parts))
+    except zlib.error as exc:
+        raise ValueError(f"PNG IDAT payload is not valid zlib data: {exc}")
     return width, height
 
 

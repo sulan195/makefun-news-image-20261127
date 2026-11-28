@@ -105,6 +105,21 @@ class TestEntryImage(unittest.TestCase):
             entry_main.validate_image(b"\x89PNG\r\n\x1a\n" +
                                       b"\x00" * 1_048_576)
 
+    def test_rejects_png_with_corrupt_idat_payload(self):
+        sys.path.insert(0, HERE)
+        import main as entry_main
+        # Valid structure and CRCs, but the IDAT payload is not zlib data.
+        def chunk(ctype, payload):
+            body = ctype + payload
+            return (struct.pack(">I", len(payload)) + body +
+                    struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF))
+        ihdr = struct.pack(">IIBBBBB", 8, 6, 8, 2, 0, 0, 0)
+        data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) +
+                chunk(b"IDAT", b"this is not zlib data") +
+                chunk(b"IEND", b""))
+        with self.assertRaises(ValueError):
+            entry_main.validate_image(data)
+
     def test_rejects_png_without_idat(self):
         sys.path.insert(0, HERE)
         import main as entry_main
@@ -196,8 +211,8 @@ class TestEntryImage(unittest.TestCase):
             entry_main.validate_image(data + b"\x00" * 4)
 
 
-class TestV3Build(unittest.TestCase):
-    """V3 builder: the bundled entry.png is exactly what build_v3.py renders,
+class TestV31Build(unittest.TestCase):
+    """V3.1 builder: the bundled entry.png is exactly what build_v3.py renders,
     and two builds are byte-identical (the grader runs main.py twice, and
     the image itself must be reproducible from the builder)."""
 
@@ -240,27 +255,58 @@ class TestV3Build(unittest.TestCase):
         for row in builder.WORLD_MAP:
             self.assertEqual(len(row), 72)
             self.assertTrue(set(row) <= {"#", "."})
+        # V3.1: 10 pins incl. Asia (5 Myanmar, 15 India); cluster 3/12/13
+        # discs are leader-offset so every pair is >= 25 px apart at the
+        # 770x78 map scale (readable at 300 px), per the panel verdict.
+        self.assertEqual(len(builder.MAP_PINS), 10)
+        nums = {n for n, _, _ in builder.MAP_PINS}
+        self.assertEqual(nums, {1, 2, 3, 4, 5, 6, 8, 12, 13, 15})
         for _, lon, lat in builder.MAP_PINS:
             self.assertTrue(-180 <= lon <= 180)
             self.assertTrue(-60 <= lat <= 90)
-        # No two pins overlap: discs are r=6, so centres must be >= 12 px
-        # apart (pins 3/12/13 kiss at 12.5-12.8 px — verified legible).
-        pts = [(round(14 + (lon + 180) / 360 * 630),
-                round((90 - lat) / 150 * 66))
-               for _, lon, lat in builder.MAP_PINS]
-        for i in range(len(pts)):
-            for j in range(i + 1, len(pts)):
-                dx = pts[i][0] - pts[j][0]
-                dy = pts[i][1] - pts[j][1]
-                self.assertGreaterEqual(dx * dx + dy * dy, 12 * 12)
+        pts = {}
+        for num, lon, lat in builder.MAP_PINS:
+            if num in builder.PIN_OFFSETS:
+                pts[num] = builder.PIN_OFFSETS[num]
+            else:
+                pts[num] = (round((lon + 180) / 360 * 770),
+                            round((90 - lat) / 150 * 78))
+        keys = sorted(pts)
+        for i in range(len(keys)):
+            for j in range(i + 1, len(keys)):
+                dx = pts[keys[i]][0] - pts[keys[j]][0]
+                dy = pts[keys[i]][1] - pts[keys[j]][1]
+                self.assertGreaterEqual(dx * dx + dy * dy, 25 * 25,
+                                        f"pins {keys[i]} and {keys[j]} "
+                                        f"closer than 25 px")
+        # Sea channels carved in V3.1: Mediterranean row 7 cols 34-38,
+        # Red Sea rows 8 col 42 and 10 col 44.
+        self.assertEqual(builder.WORLD_MAP[7][34:39], ".....")
+        self.assertEqual(builder.WORLD_MAP[8][42], ".")
+        self.assertEqual(builder.WORLD_MAP[10][44], ".")
+        # The 10-pin legend covers exactly the pinned stories.
+        legend_nums = {n for col in builder.MAP_LEGEND for n, _ in col}
+        self.assertEqual(legend_nums, nums)
 
-    def test_no_clock_times_in_moments(self):
+    def test_moments_strip_removed_and_no_clock_times(self):
         sys.path.insert(0, HERE)
         import build_v3 as builder
         import re
-        for _, cap in builder.MOMENTS:
-            self.assertIsNone(re.search(r"\d{1,2}:\d{2}", cap),
-                              f"moment caption carries a clock time: {cap!r}")
+        # V3.1 deletes the strip: it duplicated Heroes 1-3 and the
+        # $12.9bn stat with no new information (panel cost/benefit).
+        self.assertFalse(hasattr(builder, "MOMENTS"))
+        self.assertFalse(hasattr(builder, "draw_moments"))
+        self.assertFalse(hasattr(builder, "MAP_CAPTION"))
+        for hero in builder.HEROES:
+            for field in (hero["headline"], hero["dek"]):
+                self.assertIsNone(re.search(r"\d{1,2}:\d{2}", field),
+                                  f"hero text carries a clock time: {field!r}")
+        for _, _, _, head, dek in builder.GRID:
+            for field in (head, dek):
+                self.assertIsNone(re.search(r"\d{1,2}:\d{2}", field),
+                                  f"grid text carries a clock time: {field!r}")
+        # Grid #5 carries its verified wire attribution.
+        self.assertEqual(builder.GRID[1][2], "Reuters")
 
 
 if __name__ == "__main__":

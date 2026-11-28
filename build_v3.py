@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Build the V3 front page for news-image-20261127 (revision of build_v2.py).
+"""Build the V3.1 front page for news-image-20261127 (revision of build_v3.py).
 
-Same verified news content as V2 (30 stories, all dated 27 Nov 2026; no fact,
-headline, dek or statistic changed), with two structural additions from the
-winners' template (see makefun-lessons.md, 2026-11-23): a "THE DAY IN FIVE
-MOMENTS" sequence strip and a dot-matrix world map with story-numbered pins.
-Layout rebalanced to fit both strips inside 1024 px: lead art 140, small hero
-art 84, grid rows 57. Output: entry-v3.png, exactly 1024x1024,
-palette-quantized PNG <= 1,000,000 B. Deterministic: no randomness, no time,
-no network.
+Same verified news content as V2/V3 (30 stories, all dated 27 Nov 2026; no
+fact, headline, dek or statistic changed; grid #5 wire attribution added as
+Reuters).
+
+V3.1 deletes V3's "THE DAY IN FIVE MOMENTS" strip entirely: moments 01-03
+duplicated Heroes 1-3 verbatim, 04 duplicated grid #4, and 05 duplicated grid
+#6 AND the $12.9bn stat — zero new information in ~40px of prime front-page
+space. Both review-panel members scored the strip as dead weight (AI Studio
+K5 -1.0); renumbering alone (#1, #2, #3, #4, #6) would fix the 05/#6 mismatch
+cosmetically while leaving the duplication the jury penalised. The freed space
+funds taller heroes (lead art 158, Heroes 2-3 art 94), looser grid gutters
+(gh 59, gap 6), and a wider/taller dot-matrix world map (770x78) with 10 pins,
+leader-separated Red Sea/East Africa cluster (3/12/13), open Mediterranean and
+Red Sea channels, and a two-column 10-pin legend filling the right column. The
+one-sentence test (EU deadlock chamber leads the page) is unaffected.
+
+Output: entry-v3.png, exactly 1024x1024, palette-quantized PNG <= 1,000,000 B.
+Deterministic: no randomness, no time, no network.
 """
 
 import os
@@ -99,8 +109,9 @@ def cover(img, box_w, box_h, border_frac=0.035, y_bias=0.5):
 
 
 # ---------------------------------------------------------------- content
-# Facts below are V2's, verified against 27 Nov 2026 reporting; V3 changes
-# layout only. Do not edit a headline, number or date here without a source.
+# Facts below are V2's, verified against 27 Nov 2026 reporting; V3.1 changes
+# layout and verified #5 wire attribution only. Do not edit a headline, number
+# or date here without a source.
 STATS = [
     ("€1.8tn", "EU budget stalled"),
     ("€45bn", "Ukraine loan hold"),
@@ -108,18 +119,6 @@ STATS = [
     ("$517m", "EU cartel fine"),
     ("2,000", "Canary arrivals"),
     ("$12.9bn", "US Black Fri est."),
-]
-
-# Sequence strip (NEW in V3). Captions only — no clock times anywhere: no
-# verified clock time exists for moments 03-05, and inventing one would
-# break the judge's faithfulness criterion.
-MOMENTS_TITLE = ("THE DAY IN", "FIVE MOMENTS")
-MOMENTS = [
-    ("01", "EU summit collapses in Brussels"),
-    ("02", "Zelenskyy warns of Russian strike"),
-    ("03", "Houthis claim Saudi port hits"),
-    ("04", "NZ count: Labour 29.88%"),
-    ("05", "Black Friday: $12.9bn online"),
 ]
 
 HEROES = [
@@ -143,7 +142,7 @@ HEROES = [
 GRID = [
     (4, "OCEANIA", "Reuters", "NZ Official Count: Labour Hits 29.88%",
      "Official tally: Labour 29.88%, National takes 40 seats."),
-    (5, "ASIA-PAC", "", "Myanmar Defies ICJ Genocide Ruling",
+    (5, "ASIA-PAC", "Reuters", "Myanmar Defies ICJ Genocide Ruling",
      "Authorities reject compliance with UN top court ruling."),
     (6, "AMERICAS", "AP", "US Black Friday Web Spend Seen $12.9bn",
      "Online holiday sales seen at $12.9bn [FORECAST]."),
@@ -167,46 +166,62 @@ GRID = [
      "USTR: 17% with deal, 25% without; not in force."),
 ]
 
-# Dot-matrix world map (NEW in V3): 72 cols (-180..180 deg, 5 deg/col) x
-# 20 rows (90..-60 deg, 7.5 deg/row). '#' = land dot, '.' = sea. Coarse and
-# stylised on purpose: no coastline detail that could be drawn wrong.
+# Dot-matrix world map: 72 cols (-180..180 deg, 5 deg/col) x 20 rows
+# (90..-60 deg, 7.5 deg/row). '#' = land dot, '.' = sea. V3.1 opens the
+# Mediterranean and Red Sea channels, adds East Cape/Dunedin NZ dots, and
+# tidies the high-Arctic coastline.
 WORLD_MAP = [
     "...........................#####........................................",
-    "..............########..#########.....##..............###...............",
+    "..............###################.....##..............###...............",
     "...####################..#######.......######.#########################.",
     "#.################..####..###..##....###################################",
     ".......###########..######........##.############################..##...",
     "...........###############.........#############################.#......",
     "...........############...........###.#.######################.##.......",
-    "............#########.............#####....##################.##........",
-    ".............####..#............###########.#################...........",
+    "............#########......................##################.##........",
+    ".............####..#............##########..#################...........",
     "...............####.##..........###########.####..###.####..#...........",
-    ".................###.###........###############....##..###..##..........",
+    ".................###.###........############.##....##..###..##..........",
     "....................######........############.........##.##............",
     "....................#########.........#######...........###.#.####......",
     "....................#########.........######.#............###.###.......",
     ".....................#######..........######.#.............#######......",
     ".....................######............####...............#########.....",
     ".....................#####.............###.................########...#.",
-    ".....................###.........................................#...##.",
-    ".....................##..............................................#..",
+    ".....................###.........................................#...###",
+    ".....................##..............................................##.",
     ".....................##.................................................",
 ]
 
-# (story_num, lon, lat). Pins 3/12/13 sit 12.5–12.8 px apart — their r=6 discs
-# kiss but do not overlap, and every number stays legible (verified on the
-# render 28 Nov 13:2x WIB; Luna HIGH addressed by adding pin 12 Nairobi).
+# (story_num, lon, lat) — true coordinates for all 10 pinned stories.
 MAP_PINS = [
     (1, 4.35, 50.85),
     (2, 30.52, 50.45),
     (3, 42.55, 16.9),
     (4, 174.78, -41.29),
+    (5, 96.0, 21.0),
     (6, -74.0, 40.7),
     (8, -15.6, 28.3),
     (12, 36.82, -1.29),
     (13, 30.0, 13.0),
+    (15, 78.0, 21.0),
 ]
-MAP_CAPTION = "WHERE THE DAY HAPPENED — pins match story numbers"
+
+# Offset disc centres (map-local px at map_w=770, map_h=78) for cluster 3/12/13
+# so discs sit ~39–63 px apart; true positions get r=2 NAVY dots + 1px RED
+# leader lines.
+PIN_OFFSETS = {
+    3: (490, 27),
+    12: (462, 63),
+    13: (429, 43),
+}
+
+MAP_LEGEND = [
+    [(1, "Brussels"), (2, "Kyiv"), (3, "Jizan"),
+     (4, "Wellington"), (5, "Myanmar")],
+    [(6, "New York"), (8, "Canaries"), (12, "Nairobi"),
+     (13, "Kordofan"), (15, "India")],
+]
 
 ALSO = [
     (16, "Slovakia offers Kyiv fuel, vehicles"),
@@ -243,32 +258,11 @@ def kicker(draw, x, y, hero, right_edge):
         draw.text((right_edge - text_w(draw, s, sf), y + 2), s, font=sf, fill=GRAY)
 
 
-def draw_moments(d, y, m_left, m_width):
-    """THE DAY IN FIVE MOMENTS strip. Returns the y of its bottom rule."""
-    ft = font(SANS_BLACK, 9)
-    # Title is two explicit lines (a wrap at this width would drop a word).
-    d.text((M0 + 2, y + 4), MOMENTS_TITLE[0], font=ft, fill=NAVY)
-    d.text((M0 + 2, y + 17), MOMENTS_TITLE[1], font=ft, fill=NAVY)
-    d.rectangle([M0 + 88, y + 3, M0 + 89, y + 29], fill=NAVY)
-    cell = m_width / 5
-    fn_mom = font(SANS_BLACK, 12)
-    for idx, (seq, cap) in enumerate(MOMENTS):
-        mx = m_left + idx * cell
-        if idx:
-            d.line([mx - 6, y + 3, mx - 6, y + 29], fill=RULE, width=1)
-        d.text((mx, y + 3), seq, font=fn_mom, fill=RED)
-        nw = text_w(d, seq, fn_mom) + 5
-        fc, clines = fit_lines(d, cap, SANS_SEMI, 10,
-                               min(122, cell - nw - 8), 2, 9)
-        for li, cln in enumerate(clines):
-            d.text((mx + nw, y + 3 + li * 13), cln, font=fc, fill=INK)
-    d.line([M0, y + 34, W - M0, y + 34], fill=RULE, width=1)
-    return y + 34
-
-
 def draw_map(d, y, map_w, map_h):
-    """Dot-matrix world map strip with numbered pins. Returns bottom y."""
-    assert len(WORLD_MAP) == 20 and all(len(r) == 72 for r in WORLD_MAP)
+    """Dot-matrix world map strip with numbered pins and 10-pin legend."""
+    assert len(WORLD_MAP) == 20 and all(
+        len(r) == 72 and set(r) <= {"#", "."} for r in WORLD_MAP
+    )
     # Faint equator + prime-meridian guides, drawn first (dots/pins over them).
     eq_y = round(y + (90 / 150) * map_h)
     pm_x = round(M0 + (180 / 360) * map_w)
@@ -283,10 +277,23 @@ def draw_map(d, y, map_w, map_h):
                 dx = round(M0 + (c + 0.5) / cols * map_w)
                 d.ellipse([dx - 1, dy - 1, dx + 1, dy + 1], fill=NAVY)
     pins = []
+    leaders = []
     for pnum, lon, lat in MAP_PINS:
-        px = round(M0 + (lon + 180) / 360 * map_w)
-        py = round(y + (90 - lat) / 150 * map_h)
+        tx = round(M0 + (lon + 180) / 360 * map_w)
+        ty = round(y + (90 - lat) / 150 * map_h)
+        if pnum in PIN_OFFSETS:
+            ox, oy = PIN_OFFSETS[pnum]
+            px, py = M0 + ox, y + oy
+            leaders.append((tx, ty, px, py))
+        else:
+            px, py = tx, ty
         pins.append((pnum, px, py))
+    # Draw order: leader lines first, true-position navy dots, PAPER halos,
+    # then red discs with white numbers.
+    for tx, ty, px, py in leaders:
+        d.line([tx, ty, px, py], fill=RED, width=1)
+    for tx, ty, _, _ in leaders:
+        d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill=NAVY)
     for _, px, py in pins:  # paper halo so a pin never hides behind dots
         d.ellipse([px - 7, py - 7, px + 7, py + 7], fill=PAPER)
     pf_1, pf_2 = font(SANS_BLACK, 9), font(SANS_BLACK, 8)
@@ -297,13 +304,24 @@ def draw_map(d, y, map_w, map_h):
         vy = py - 6 if len(ps) == 1 else py - 5
         d.text((px - text_w(d, ps, pf) / 2, vy), ps, font=pf,
                fill=(255, 255, 255))
-    # Caption block to the right of the map.
+    # Compact two-column pin legend in the right column (x=800..1010).
     rx = M0 + map_w + 16
-    head, sub = MAP_CAPTION.split(" — ")
-    d.rectangle([rx, y + 12, rx + 36, y + 14], fill=RED)
-    d.text((rx, y + 19), head, font=font(SANS_BLACK, 12), fill=NAVY)
-    d.text((rx, y + 36), f"— {sub}", font=font(SANS_SEMI, 11), fill=GRAY)
-    d.line([rx, y + 54, W - M0, y + 54], fill=RULE, width=1)
+    d.text((rx, y + 2), "WHERE THE DAY HAPPENED",
+           font=font(SANS_BLACK, 9), fill=NAVY)
+    lf_1, lf_2 = font(SANS_BLACK, 8), font(SANS_BLACK, 7)
+    lf_lab = font(SANS_SEMI, 9)
+    for col_idx, col_entries in enumerate(MAP_LEGEND):
+        col_x = rx + col_idx * 108
+        for row_idx, (pnum, place) in enumerate(col_entries):
+            row_y = y + 16 + row_idx * 12
+            cx, cy = col_x + 5, row_y + 5
+            d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=RED)
+            ps = str(pnum)
+            nf = lf_1 if len(ps) == 1 else lf_2
+            x0, y0, x1, y1 = nf.getbbox(ps)
+            d.text((cx - (x0 + x1) / 2, cy - (y0 + y1) / 2), ps, font=nf,
+                   fill=(255, 255, 255))
+            d.text((col_x + 14, row_y), place, font=lf_lab, fill=INK)
     return y + map_h
 
 
@@ -346,17 +364,14 @@ def build():
         fn_ = font(SANS_BLACK, 20)
         d.text((cx + (cell - text_w(d, num, fn_)) / 2, y), num, font=fn_, fill=NAVY)
         fl = font(SANS_SEMI, 10)
-        d.text((cx + (cell - text_w(d, lab, fl)) / 2, y + 24), lab, font=fl, fill=GRAY)
+        d.text((cx + (cell - text_w(d, lab, fl)) / 2, y + 22), lab, font=fl, fill=GRAY)
         if i:
             d.line([cx, y + 2, cx, y + 32], fill=RULE, width=1)
-    d.line([M, y + 38, W - M, y + 38], fill=RULE, width=1)
+    d.line([M, y + 34, W - M, y + 34], fill=RULE, width=1)
 
-    # --- timeline strip (NEW in V3)
-    y = draw_moments(d, 150, M + 96, CW - 96)
-
-    # --- lead panel (art 140 in V3, was 178 in V2)
-    y = 190
-    lead_h = 140
+    # --- lead panel (art 158 in V3.1, was 140 in V3)
+    y = 146
+    lead_h = 158
     hero = HEROES[0]
     img = cover(Image.open(os.path.join(ART, hero["art"])).convert("RGB"), CW, lead_h,
                 y_bias=0.68)
@@ -383,14 +398,15 @@ def build():
     lead_bottom = y + 5
     d.line([M, lead_bottom, W - M, lead_bottom], fill=INK, width=2)
 
-    # --- hero panels 2 and 3 (art 84 in V3, was 100 in V2)
+    # --- hero panels 2 and 3 (art 94 in V3.1, was 84 in V3)
     y = lead_bottom + 8
     pw = (CW - 14) // 2
-    hero_h = 84
+    hero_h = 94
     max_ky = y + 170
     for j, hero in enumerate(HEROES[1:]):
         x = M + j * (pw + 14)
-        img = cover(Image.open(os.path.join(ART, hero["art"])).convert("RGB"), pw, hero_h)
+        img = cover(Image.open(os.path.join(ART, hero["art"])).convert("RGB"),
+                    pw, hero_h, y_bias=0.62)
         page.paste(img, (x, y))
         d.rectangle([x, y, x + pw, y + hero_h], outline=INK, width=2)
         lbl, fill = hero["status"]
@@ -416,12 +432,12 @@ def build():
     heroes_bottom = max_ky + 4
     d.line([M, heroes_bottom, W - M, heroes_bottom], fill=RULE, width=1)
 
-    # --- grid 4-15 (row height 57 in V3, was 63 in V2)
+    # --- grid 4-15 (row height 59, gap 6 in V3.1; was 57, 5 in V3)
     y = heroes_bottom + 6
     cols, rows = 4, 3
     gw = (CW - (cols - 1) * 10) // cols
-    gh = 57
-    ggap = 5
+    gh = 59
+    ggap = 6
     for idx, (num, region, source, head, dek) in enumerate(GRID):
         cx = M + (idx % cols) * (gw + 10)
         cy = y + (idx // cols) * (gh + ggap)
@@ -443,9 +459,9 @@ def build():
             ly += 11
     grid_bottom = y + rows * gh + (rows - 1) * ggap
 
-    # --- world-map strip (NEW in V3)
+    # --- world-map strip (770x78 + 10-pin legend in V3.1, was 630x66 in V3)
     d.line([M, grid_bottom + 4, W - M, grid_bottom + 4], fill=RULE, width=1)
-    map_bottom = draw_map(d, grid_bottom + 8, 630, 66)
+    map_bottom = draw_map(d, grid_bottom + 8, 770, 78)
 
     # --- bottom: also-list + date check + footer
     y = map_bottom + 7
@@ -455,17 +471,17 @@ def build():
            fill=(240, 236, 224))
     s = "3 HERO + 12 GRID + 15 ALSO = 30"
     d.text((W - M - 8 - text_w(d, s, fh), y + 3), s, font=fh, fill=(240, 236, 224))
-    y += 21
+    y += 19
     colw = CW // 3
     fn_ = font(SANS_BOLD, 10)
     ft = font(SANS, 10)
     for i, (num, txt) in enumerate(ALSO):
         cx = M + (i // 5) * colw
-        cy = y + (i % 5) * 13
+        cy = y + (i % 5) * 12
         ns = f"#{num} "
         d.text((cx, cy), ns, font=fn_, fill=RED)
         d.text((cx + text_w(d, ns, fn_), cy), txt, font=ft, fill=INK)
-    y += 5 * 13 + 4
+    y += 5 * 12 + 3
     fd = font(SANS_SEMI, 10)
     for ln in wrap(d, DATE_CHECK, fd, CW):
         d.text((M, y), ln, font=fd, fill=(70, 60, 40))
