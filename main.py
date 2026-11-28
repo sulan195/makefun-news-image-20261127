@@ -6,20 +6,14 @@ Your program writes one image that sums up the world's news of Friday
 
 The entry image is the bundled `entry.png` beside this file: a 1024x1024
 PNG front page ("THE WORLD — Friday 27 November 2026", 30 stories, drawn
-editorial illustrations, no photographs). V3.1 (revision, 28 Nov 2026) keeps
-V2/V3's verified 30 stories and three painted hero illustrations; it deletes
-V3's "THE DAY IN FIVE MOMENTS" strip (it duplicated the heroes and the
-$12.9bn stat with no new information) and widens the dot-matrix world map
-to 770x78 with 10 story-numbered pins (5 Myanmar and 15 India added), a
-two-column pin legend filling the right column, leader-separated cluster
-pins 3/12/13, and open Mediterranean and Red Sea channels; grid #5 carries
-its verified Reuters wire attribution. V3.2 (polish, 28 Nov 2026) adds
-'(STORY #)' to the legend header, labels pin 6 'USA', lifts pin 4
-Wellington 4 px off the map frame, tapers the high-Arctic coastline, and
-shortens headlines #7/#8/#11 for a uniform gutter; no fact changed.
-The page is composed by
-`build_v3.py` (PIL) from the session's illustration art. The bundled image
-is 243,701 bytes, sha256 67c5dc26e3712644aed6a8f394e971d5826f185960da8e89816022c3346cbb41.
+editorial illustrations, no photographs). V3.3 REDESIGN (28 Nov 2026)
+rebuilds the front page around twelve code-drawn scenes — one per grid
+story #4-#15, painted by `build_v4.py` with flat PIL primitives — while
+keeping V2/V3.2's verified 30 stories, three painted hero illustrations,
+10-pin world map, ALSO list and DATE CHECK unchanged; no clock time is
+invented (no story carries a verified time of day). The page is composed by
+`build_v4.py` (PIL) from the session's illustration art. The bundled image
+is 175,553 bytes, sha256 03ccdc9d540e6568c9df24be4dfb53bce033643adba00de1f99e7ef1a2f1fa71.
 This program copies it byte for byte to $MAKEFUN_OUTPUT_DIR/entry.png
 (default /output) after verifying the competition gates: a whole PNG or
 JPEG, at most 1,048,576 bytes and exactly 1024x1024 pixels. Two runs write

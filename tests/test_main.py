@@ -211,8 +211,8 @@ class TestEntryImage(unittest.TestCase):
             entry_main.validate_image(data + b"\x00" * 4)
 
 
-class TestV32Build(unittest.TestCase):
-    """V3.2 builder: the bundled entry.png is exactly what build_v3.py renders,
+class TestV33Build(unittest.TestCase):
+    """V3.3 builder: the bundled entry.png is exactly what build_v4.py renders,
     and two builds are byte-identical (the grader runs main.py twice, and
     the image itself must be reproducible from the builder)."""
 
@@ -222,31 +222,64 @@ class TestV32Build(unittest.TestCase):
 
     def _run_builder(self):
         return subprocess.run(
-            [sys.executable, os.path.join(HERE, "build_v3.py")],
+            [sys.executable, os.path.join(HERE, "build_v4.py")],
             capture_output=True, text=True, timeout=120,
             env={**os.environ, "NEWS27_ART_DIR": self.ART_DIR})
 
     def test_bundled_image_matches_builder_output(self):
         if not os.path.isdir(self.ART_DIR):
             self.skipTest("V3 illustration art dir not present on this machine")
-        # build_v3.py writes entry-v3.png beside itself (the repo root).
+        # build_v4.py writes entry-v4.png beside itself (the repo root).
         proc = self._run_builder()
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        built = os.path.join(HERE, "entry-v3.png")
+        built = os.path.join(HERE, "entry-v4.png")
         self.assertTrue(os.path.exists(built))
         self.assertEqual(sha256_file(built), sha256_file(ENTRY))
 
     def test_builder_is_deterministic(self):
         if not os.path.isdir(self.ART_DIR):
             self.skipTest("V3 illustration art dir not present on this machine")
-        # Build first, then hash — a clean checkout has no entry-v3.png yet.
+        # Build first, then hash — a clean checkout has no entry-v4.png yet.
         proc = self._run_builder()
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        first = sha256_file(os.path.join(HERE, "entry-v3.png"))
+        first = sha256_file(os.path.join(HERE, "entry-v4.png"))
         proc = self._run_builder()
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        second = sha256_file(os.path.join(HERE, "entry-v3.png"))
+        second = sha256_file(os.path.join(HERE, "entry-v4.png"))
         self.assertEqual(first, second)
+
+    def test_twelve_scenes_cover_grid_and_render(self):
+        """V3.3: exactly one code-drawn scene per grid story #4-#15, each
+        rendering non-blank inside its own box."""
+        try:
+            from PIL import Image, ImageDraw
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        sys.path.insert(0, HERE)
+        import build_v4 as builder
+        self.assertEqual(set(builder.SCENES), set(range(4, 16)))
+        for num, fn in sorted(builder.SCENES.items()):
+            img = Image.new("RGB", (239, 46), (246, 241, 229))
+            fn(ImageDraw.Draw(img), 0, 0, 239, 46)
+            colours = img.getcolors(maxcolors=1 << 24)
+            self.assertGreater(len(colours), 3,
+                               f"scene #{num} renders blank")
+        # No story fact is re-typed in build_v4.py: headlines, deks, stats
+        # and DATE CHECK all come from build_v3.py.
+        with open(os.path.join(HERE, "build_v4.py")) as f:
+            src = f.read()
+        self.assertNotIn("EU Leaders Deadlock", src)
+        self.assertNotIn("DATE CHECK — ALL 30", src)
+        self.assertNotIn("Houthis Claim Saudi", src)
+
+    def test_no_clock_times_in_build_v4(self):
+        import re
+        sys.path.insert(0, HERE)
+        import build_v4 as builder  # noqa: F401  (import proves it loads)
+        with open(os.path.join(HERE, "build_v4.py")) as f:
+            src = f.read()
+        self.assertIsNone(re.search(r"\d{1,2}:\d{2}", src),
+                          "build_v4.py carries a clock time")
 
     def test_map_bitmap_shape_and_pins_in_bounds(self):
         sys.path.insert(0, HERE)
