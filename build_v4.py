@@ -498,7 +498,8 @@ def build():
         else:
             art23_h = max(36, art23_h - (y + 16 - H))
         page, y = _render(art1_h, art23_h)
-    assert y + 16 <= H, f"layout overflow: y={y}"
+    if y + 16 > H:
+        raise RuntimeError(f"layout overflow: y={y} (require y+16 <= {H})")
     d = ImageDraw.Draw(page)
     d.rectangle([M0, H - 16, W - M0, H - 16 + 16], fill=NAVY)
     ff = v3.font(v3.SANS_SEMI, 9)
